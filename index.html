@@ -1,0 +1,107 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!-- Embed this in a Qwilr Embed Block --&gt;</p>
+<p class="p1">&lt;div id="map-container" style="display:flex; height:600px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Map --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;svg id="us-map" width="70%" height="100%"&gt;&lt;/svg&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- State List --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div style="width:30%; padding:20px; background:#f9f9f9; font-family:sans-serif;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h3&gt;Where We Operate:&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;ul id="state-list" style="list-style:none; padding:0; font-size:18px; line-height:1.6;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/ul&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Load D3.js --&gt;</p>
+<p class="p1">&lt;script src="https://d3js.org/d3.v7.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1">&lt;script src="https://d3js.org/topojson.v3.min.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">const statesToHighlight = [</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"Washington", "Oregon", "California", "Nevada", "Arizona",</p>
+<p class="p1"><span class="Apple-converted-space">  </span>"New Mexico", "Utah", "Colorado", "Idaho", "Montana", "Wyoming"</p>
+<p class="p1">];</p>
+<p class="p2"><br></p>
+<p class="p1">const svg = d3.select("#us-map");</p>
+<p class="p1">const width = svg.node().getBoundingClientRect().width;</p>
+<p class="p1">const height = svg.node().getBoundingClientRect().height;</p>
+<p class="p2"><br></p>
+<p class="p1">const projection = d3.geoAlbersUsa().translate([width/2, height/2]).scale(800);</p>
+<p class="p1">const path = d3.geoPath().projection(projection);</p>
+<p class="p2"><br></p>
+<p class="p1">// Load US map</p>
+<p class="p1">d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(us =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const states = topojson.feature(us, us.objects.states).features;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Draw states</p>
+<p class="p1"><span class="Apple-converted-space">  </span>svg.append("g")</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.selectAll("path")</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.data(states)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.enter().append("path")</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.attr("d", path)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.attr("fill", "#ddd")</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.attr("stroke", "#fff");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// State lookup</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const stateNames = new Map(new Intl.DisplayNames(["en"], { type: "region" })</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.of("US-CA") ? d3.geoStateNames : []); // fallback if API missing</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Animation sequence</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let i = 0;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>function highlightNext() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (i &gt;= statesToHighlight.length) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const stateName = statesToHighlight[i];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const feature = states.find(f =&gt; f.properties.name === stateName);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!feature) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>i++;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return highlightNext();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Zoom to state</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const [[x0, y0], [x1, y1]] = path.bounds(feature);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>svg.transition().duration(1000)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>.attr("viewBox", `${x0-20} ${y0-20} ${x1-x0+40} ${y1-y0+40}`)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>.on("end", () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Highlight state</p>
+<p class="p1"><span class="Apple-converted-space">        </span>svg.selectAll("path")</p>
+<p class="p1"><span class="Apple-converted-space">          </span>.attr("fill", d =&gt; d === feature ? "#1058F2" : "#ddd");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Add to list</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ul = document.getElementById("state-list");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const li = document.createElement("li");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>li.textContent = stateName;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>li.style.opacity = 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ul.appendChild(li);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setTimeout(() =&gt; { li.style.opacity = 1; }, 200);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Zoom out after delay</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>svg.transition().duration(1000)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>.attr("viewBox", `0 0 ${width} ${height}`)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>.on("end", () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>i++;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>highlightNext();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}, 1500);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>highlightNext();</p>
+<p class="p1">});</p>
+<p class="p1">&lt;/script&gt;</p>
+</body>
+</html>
